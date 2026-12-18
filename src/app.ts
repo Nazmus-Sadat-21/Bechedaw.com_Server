@@ -9,6 +9,11 @@ import { adminUserRoutes, userRoutes } from "./modules/user/user.route.js";
 import { categoryRoutes } from "./modules/category/category.route.js";
 import { listingRoutes } from "./modules/listing/listing.route.js";
 import { notificationRoutes } from "./modules/notification/notification.route.js";
+import {
+  adminApplicationRoutes,
+  adminSellerRoutes,
+  sellerApplicationRoutes,
+} from "./modules/sellerApplication/sellerApplication.route.js";
 import { statsRoutes } from "./modules/stats/stats.route.js";
 import { ApiError } from "./utils/ApiError.js";
 import { sendSuccess } from "./utils/sendResponse.js";
@@ -39,6 +44,9 @@ export function createApp(): Application {
   app.use("/api/categories", categoryRoutes);
   app.use("/api/listings", listingRoutes);
   app.use("/api/notifications", notificationRoutes);
+  app.use("/api/seller-applications", sellerApplicationRoutes);
+  app.use("/api/admin/seller-applications", adminApplicationRoutes);
+  app.use("/api/admin/sellers", adminSellerRoutes);
   app.use("/api/stats", statsRoutes);
 
   app.use(notFoundHandler);

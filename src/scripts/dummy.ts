@@ -1,0 +1,159 @@
+/**
+ * Temporary smoke-test fixture (M13 replaces this with the full seed script).
+ * Idempotent: safe to run repeatedly.
+ */
+import { collections, connectDB, disconnectDB, type Role } from "../config/db.js";
+import { env } from "../config/env.js";
+
+const categories = [
+  { name: "Electronics", description: "Phones, laptops, cameras and gadgets" },
+  { name: "Furniture", description: "Chairs, tables, sofas and decor" },
+  { name: "Vehicles", description: "Bikes, motorcycles and cars" },
+  { name: "Books", description: "Fiction, academic and used books" },
+  { name: "Fashion", description: "Clothes, shoes and accessories" },
+  { name: "Home Appliances", description: "Kitchen and household appliances" },
+];
+
+const people: Array<{ email: string; name: string; role: Role; businessName?: string }> = [
+  { email: env.SEED_ADMIN_EMAIL, name: "Bechedaw Admin", role: "admin" },
+  {
+    email: env.SEED_SELLER_EMAIL,
+    name: "Rahim Seller",
+    role: "seller",
+    businessName: "Rahim's Pre-Loved Store",
+  },
+  { email: env.SEED_USER_EMAIL, name: "Karim Buyer", role: "user" },
+];
+
+const listings = [
+  ["iPhone 13 Pro 128GB", "Electronics", 62000, "like new", "Dhaka", true],
+  ["Samsung Galaxy S22 Ultra", "Electronics", 54000, "good", "Chattogram", false],
+  ["MacBook Air M1 2020", "Electronics", 78000, "like new", "Dhaka", true],
+  ["Sony WH-1000XM4 Headphones", "Electronics", 21000, "good", "Sylhet", false],
+  ["Canon EOS 200D II Camera", "Electronics", 36000, "good", "Dhaka", false],
+  ["IKEA Wooden Dining Table", "Furniture", 12500, "fair", "Dhaka", false],
+  ["Ergonomic Office Chair", "Furniture", 8500, "like new", "Narayanganj", false],
+  ["Solid Wood Bookshelf", "Furniture", 6200, "good", "Khulna", false],
+  ["Hero Honda Splendor Bike", "Vehicles", 48000, "good", "Dhaka", false],
+  ["Yamaha FZ-S Motorcycle", "Vehicles", 135000, "like new", "Gazipur", true],
+  ["Clean Code (Robert Martin)", "Books", 650, "good", "Dhaka", false],
+  ["The Alchemist - Paperback", "Books", 300, "fair", "Rajshahi", false],
+  ["Nike Air Max Sneakers", "Fashion", 4200, "like new", "Dhaka", false],
+  ["Leather Wallet & Belt Set", "Fashion", 1800, "good", "Chattogram", false],
+  ["LG 8kg Washing Machine", "Home Appliances", 24000, "good", "Dhaka", false],
+  ["Samsung 32-inch Smart TV", "Home Appliances", 28500, "like new", "Dhaka", true],
+] as const;
+
+async function main(): Promise<void> {
+  await connectDB();
+  const now = new Date();
+
+  await Promise.all(
+    categories.map((category) =>
+      collections.categories().updateOne(
+        { name: category.name },
+        {
+          $setOnInsert: {
+            name: category.name,
+            description: category.description,
+            isActive: true,
+            createdAt: now,
+          },
+        },
+        { upsert: true },
+      ),
+    ),
+  );
+
+  await Promise.all(
+    people.map((person) =>
+      collections.users().updateOne(
+        { email: person.email },
+        {
+          $setOnInsert: {
+            name: person.name,
+            email: person.email,
+            role: person.role,
+            sellerStatus: person.role === "seller" ? "approved" : undefined,
+            businessName: person.businessName,
+            isBanned: false,
+            wishlist: [],
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+        { upsert: true },
+      ),
+    ),
+  );
+
+  const categoryDocs = await collections.categories().find({}).toArray();
+  const userDocs = await collections.users().find({ email: { $in: people.map((p) => p.email) } }).toArray();
+  const categoryId = (name: string) => {
+    const found = categoryDocs.find((doc) => doc.name === name);
+    if (!found) throw new Error(`Missing dummy category: ${name}`);
+    return found._id;
+  };
+  const seller = userDocs.find((doc) => doc.role === "seller");
+  const buyer = userDocs.find((doc) => doc.role === "user");
+  if (!seller || !buyer) throw new Error("Missing dummy users");
+
+  await Promise.all(
+    listings.map(([title, categoryName, price, condition, location, featured]) =>
+      collections.listings().updateOne(
+        { title, sellerId: seller._id },
+        {
+          $setOnInsert: {
+            title,
+            description: `Pre-owned ${title.toLowerCase()} in ${condition} condition. Located in ${location}.`,
+            images: [`https://placehold.co/600x400/png?text=${encodeURIComponent(title)}`],
+            price,
+            categoryId: categoryId(categoryName),
+            condition,
+            location,
+            sellerId: seller._id,
+            status: "approved",
+            isFeatured: featured,
+            views: 0,
+            isDeleted: false,
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+        { upsert: true },
+      ),
+    ),
+  );
+
+  await collections.notifications().updateOne(
+    { userId: buyer._id, type: "listing_approved" },
+    {
+      $setOnInsert: {
+        userId: buyer._id,
+        type: "listing_approved",
+        title: "Welcome to Bechedaw",
+        message: "Browse the marketplace to find your next pre-owned gem.",
+        link: "/listings",
+        isRead: false,
+        createdAt: now,
+      },
+    },
+    { upsert: true },
+  );
+
+  const [categoryCount, userCount, listingCount] = await Promise.all([
+    collections.categories().countDocuments(),
+    collections.users().countDocuments(),
+    collections.listings().countDocuments(),
+  ]);
+  console.log(
+    `[dummy] categories=${categoryCount} users=${userCount} listings=${listingCount}`,
+  );
+}
+
+void main()
+  .catch((error: unknown) => {
+    console.error("[dummy] failed:", error);
+    process.exitCode = 1;
+  })
+  .finally(() => void disconnectDB());

@@ -44,6 +44,26 @@ const listings = [
   ["Samsung 32-inch Smart TV", "Home Appliances", 28500, "like-new", "Dhaka", true],
 ] as const;
 
+// Hosts pre-approved in the client's next.config.ts (no client change needed).
+const photos = [
+  "photo-1511707171634-5f897ff02aa9",
+  "photo-1610945265064-0e34e5519bbf",
+  "photo-1517336714731-489689fd1ca8",
+  "photo-1505740420928-5e560c06d30e",
+  "photo-1516035069371-29a1b244cc32",
+  "photo-1499933374294-4584851497cc",
+  "photo-1580480055273-228ff5388ef8",
+  "photo-1594620302200-9a762244a156",
+  "photo-1558981806-ec527fa84c39",
+  "photo-1568772585407-9361f9bf3a87",
+  "photo-1544947950-fa07a98d237f",
+  "photo-1512820790803-83ca734da794",
+  "photo-1542291026-7eec264c27ff",
+  "photo-1627123424574-724758594e93",
+  "photo-1626806787461-102c1bfaaea1",
+  "photo-1593359677879-a4bb92f829d1",
+];
+
 async function main(): Promise<void> {
   await connectDB();
   const now = new Date();
@@ -99,15 +119,19 @@ async function main(): Promise<void> {
   if (!seller || !buyer) throw new Error("Missing dummy users");
 
   await Promise.all(
-    listings.map(([title, categoryName, price, condition, location, featured]) =>
+    listings.map(([title, categoryName, price, condition, location, featured], index) =>
       collections.listings().updateOne(
         { title, sellerId: seller._id },
         {
-          $set: { condition },
+          $set: {
+            condition,
+            images: [
+              `https://images.unsplash.com/${photos[index]}?auto=format&fit=crop&w=600&q=80`,
+            ],
+          },
           $setOnInsert: {
             title,
             description: `Pre-owned ${title.toLowerCase()} in ${condition} condition. Located in ${location}.`,
-            images: [`https://placehold.co/600x400/png?text=${encodeURIComponent(title)}`],
             price,
             categoryId: categoryId(categoryName),
             location,

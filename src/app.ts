@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import { authRoutes } from "./modules/user/auth.route.js";
 import { categoryRoutes } from "./modules/category/category.route.js";
 import { listingRoutes } from "./modules/listing/listing.route.js";
+import { notificationRoutes } from "./modules/notification/notification.route.js";
 import { statsRoutes } from "./modules/stats/stats.route.js";
 import { ApiError } from "./utils/ApiError.js";
 import { sendSuccess } from "./utils/sendResponse.js";
@@ -34,6 +35,7 @@ export function createApp(): Application {
   app.use("/api/auth", authRoutes);
   app.use("/api/categories", categoryRoutes);
   app.use("/api/listings", listingRoutes);
+  app.use("/api/notifications", notificationRoutes);
   app.use("/api/stats", statsRoutes);
 
   app.use(notFoundHandler);

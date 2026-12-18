@@ -4,6 +4,9 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
+import { categoryRoutes } from "./modules/category/category.route.js";
+import { listingRoutes } from "./modules/listing/listing.route.js";
+import { statsRoutes } from "./modules/stats/stats.route.js";
 import { ApiError } from "./utils/ApiError.js";
 import { sendSuccess } from "./utils/sendResponse.js";
 
@@ -26,6 +29,10 @@ export function createApp(): Application {
   app.use(express.urlencoded({ extended: true }));
 
   app.get("/api/health", (_req, res) => sendSuccess(res, { status: "ok" }));
+
+  app.use("/api/categories", categoryRoutes);
+  app.use("/api/listings", listingRoutes);
+  app.use("/api/stats", statsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

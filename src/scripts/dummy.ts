@@ -26,22 +26,22 @@ const people: Array<{ email: string; name: string; role: Role; businessName?: st
 ];
 
 const listings = [
-  ["iPhone 13 Pro 128GB", "Electronics", 62000, "like new", "Dhaka", true],
-  ["Samsung Galaxy S22 Ultra", "Electronics", 54000, "good", "Chattogram", false],
-  ["MacBook Air M1 2020", "Electronics", 78000, "like new", "Dhaka", true],
-  ["Sony WH-1000XM4 Headphones", "Electronics", 21000, "good", "Sylhet", false],
-  ["Canon EOS 200D II Camera", "Electronics", 36000, "good", "Dhaka", false],
-  ["IKEA Wooden Dining Table", "Furniture", 12500, "fair", "Dhaka", false],
-  ["Ergonomic Office Chair", "Furniture", 8500, "like new", "Narayanganj", false],
-  ["Solid Wood Bookshelf", "Furniture", 6200, "good", "Khulna", false],
-  ["Hero Honda Splendor Bike", "Vehicles", 48000, "good", "Dhaka", false],
-  ["Yamaha FZ-S Motorcycle", "Vehicles", 135000, "like new", "Gazipur", true],
-  ["Clean Code (Robert Martin)", "Books", 650, "good", "Dhaka", false],
-  ["The Alchemist - Paperback", "Books", 300, "fair", "Rajshahi", false],
-  ["Nike Air Max Sneakers", "Fashion", 4200, "like new", "Dhaka", false],
-  ["Leather Wallet & Belt Set", "Fashion", 1800, "good", "Chattogram", false],
-  ["LG 8kg Washing Machine", "Home Appliances", 24000, "good", "Dhaka", false],
-  ["Samsung 32-inch Smart TV", "Home Appliances", 28500, "like new", "Dhaka", true],
+  ["iPhone 13 Pro 128GB", "Electronics", 62000, "like-new", "Dhaka", true],
+  ["Samsung Galaxy S22 Ultra", "Electronics", 54000, "used", "Chattogram", false],
+  ["MacBook Air M1 2020", "Electronics", 78000, "like-new", "Dhaka", true],
+  ["Sony WH-1000XM4 Headphones", "Electronics", 21000, "used", "Sylhet", false],
+  ["Canon EOS 200D II Camera", "Electronics", 36000, "used", "Dhaka", false],
+  ["IKEA Wooden Dining Table", "Furniture", 12500, "used", "Dhaka", false],
+  ["Ergonomic Office Chair", "Furniture", 8500, "like-new", "Narayanganj", false],
+  ["Solid Wood Bookshelf", "Furniture", 6200, "used", "Khulna", false],
+  ["Hero Honda Splendor Bike", "Vehicles", 48000, "used", "Dhaka", false],
+  ["Yamaha FZ-S Motorcycle", "Vehicles", 135000, "like-new", "Gazipur", true],
+  ["Clean Code (Robert Martin)", "Books", 650, "used", "Dhaka", false],
+  ["The Alchemist - Paperback", "Books", 300, "used", "Rajshahi", false],
+  ["Nike Air Max Sneakers", "Fashion", 4200, "like-new", "Dhaka", false],
+  ["Leather Wallet & Belt Set", "Fashion", 1800, "used", "Chattogram", false],
+  ["LG 8kg Washing Machine", "Home Appliances", 24000, "used", "Dhaka", false],
+  ["Samsung 32-inch Smart TV", "Home Appliances", 28500, "like-new", "Dhaka", true],
 ] as const;
 
 async function main(): Promise<void> {
@@ -103,13 +103,13 @@ async function main(): Promise<void> {
       collections.listings().updateOne(
         { title, sellerId: seller._id },
         {
+          $set: { condition },
           $setOnInsert: {
             title,
             description: `Pre-owned ${title.toLowerCase()} in ${condition} condition. Located in ${location}.`,
             images: [`https://placehold.co/600x400/png?text=${encodeURIComponent(title)}`],
             price,
             categoryId: categoryId(categoryName),
-            condition,
             location,
             sellerId: seller._id,
             status: "approved",

@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import { authRoutes } from "./modules/user/auth.route.js";
+import { adminUserRoutes, userRoutes } from "./modules/user/user.route.js";
 import { categoryRoutes } from "./modules/category/category.route.js";
 import { listingRoutes } from "./modules/listing/listing.route.js";
 import { notificationRoutes } from "./modules/notification/notification.route.js";
@@ -33,6 +34,8 @@ export function createApp(): Application {
   app.get("/api/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 
   app.use("/api/auth", authRoutes);
+  app.use("/api/users", userRoutes);
+  app.use("/api/admin/users", adminUserRoutes);
   app.use("/api/categories", categoryRoutes);
   app.use("/api/listings", listingRoutes);
   app.use("/api/notifications", notificationRoutes);

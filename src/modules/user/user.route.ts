@@ -1,7 +1,8 @@
-import { Router } from "express";
-import { requireRole, verifyJWT } from "../../middlewares/auth.js";
+﻿import { Router } from "express";
+import { requireBuyer, requireRole, verifyJWT } from "../../middlewares/auth.js";
 import { asyncHandler } from "../../middlewares/errorHandler.js";
 import { validate } from "../../middlewares/validate.js";
+import { myStatsHandler } from "../stats/stats.controller.js";
 import {
   banHandler,
   getMeHandler,
@@ -21,6 +22,7 @@ export const userRoutes = Router();
 userRoutes.use(verifyJWT);
 userRoutes.get("/me", asyncHandler(getMeHandler));
 userRoutes.patch("/me", validate({ body: updateMeSchema }), asyncHandler(updateMeHandler));
+userRoutes.get("/me/stats", requireBuyer, asyncHandler(myStatsHandler));
 
 export const adminUserRoutes = Router();
 adminUserRoutes.use(verifyJWT, requireRole("admin"));

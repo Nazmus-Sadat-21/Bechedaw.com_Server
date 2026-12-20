@@ -18,7 +18,7 @@ import {
   adminSellerRoutes,
   sellerApplicationRoutes,
 } from "./modules/sellerApplication/sellerApplication.route.js";
-import { statsRoutes } from "./modules/stats/stats.route.js";
+import { adminStatsRoutes, sellerStatsRoutes, statsRoutes } from "./modules/stats/stats.route.js";
 import { wishlistRoutes } from "./modules/wishlist/wishlist.route.js";
 import { sendSuccess } from "./utils/sendResponse.js";
 
@@ -58,6 +58,8 @@ export function createApp(): Application {
   app.use("/api/admin/seller-applications", adminApplicationRoutes);
   app.use("/api/admin/sellers", adminSellerRoutes);
   app.use("/api/stats", statsRoutes);
+  app.use("/api/seller/stats", sellerStatsRoutes);
+  app.use("/api/admin/stats", adminStatsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

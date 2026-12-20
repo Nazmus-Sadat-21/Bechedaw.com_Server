@@ -12,7 +12,7 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().optional().default(""),
   STRIPE_WEBHOOK_SECRET: z.string().optional().default(""),
   GEMINI_API_KEY: z.string().optional().default(""),
-  GEMINI_MODEL: z.string().min(1).default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
   SEED_ADMIN_EMAIL: z.string().min(1).default("admin@bechedaw.com"),
   SEED_ADMIN_PASSWORD: z.string().min(1).default("Admin123!"),
   SEED_SELLER_EMAIL: z.string().min(1).default("seller@bechedaw.com"),

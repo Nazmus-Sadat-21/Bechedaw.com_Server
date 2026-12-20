@@ -248,7 +248,7 @@ STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Used only by scripts/seed.ts
 SEED_ADMIN_EMAIL=admin@bechedaw.com

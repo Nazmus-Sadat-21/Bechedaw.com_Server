@@ -13,6 +13,7 @@ import { notificationRoutes } from "./modules/notification/notification.route.js
 import { adminOrderRoutes, orderRoutes, sellerSalesRoutes } from "./modules/order/order.route.js";
 import { adminPaymentRoutes, adminRefundRoute, paymentRoutes, sellerPaymentRoutes, webhookHandler } from "./modules/payment/payment.route.js";
 import { adminReviewRoutes, reviewRoutes } from "./modules/review/review.route.js";
+import { aiRoutes } from "./modules/ai/ai.route.js";
 import {
   adminApplicationRoutes,
   adminSellerRoutes,
@@ -60,6 +61,7 @@ export function createApp(): Application {
   app.use("/api/stats", statsRoutes);
   app.use("/api/seller/stats", sellerStatsRoutes);
   app.use("/api/admin/stats", adminStatsRoutes);
+  app.use("/api/ai", aiRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

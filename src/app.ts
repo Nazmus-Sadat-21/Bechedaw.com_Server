@@ -15,6 +15,7 @@ import {
   sellerApplicationRoutes,
 } from "./modules/sellerApplication/sellerApplication.route.js";
 import { statsRoutes } from "./modules/stats/stats.route.js";
+import { wishlistRoutes } from "./modules/wishlist/wishlist.route.js";
 import { ApiError } from "./utils/ApiError.js";
 import { sendSuccess } from "./utils/sendResponse.js";
 
@@ -43,6 +44,7 @@ export function createApp(): Application {
   app.use("/api/listings", listingRoutes);
   app.use("/api/seller/listings", sellerListingRoutes);
   app.use("/api/admin/listings", adminListingRoutes);
+  app.use("/api/wishlist", wishlistRoutes);
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/seller-applications", sellerApplicationRoutes);
   app.use("/api/admin/seller-applications", adminApplicationRoutes);

@@ -1,4 +1,4 @@
-import cors from "cors";
+﻿import cors from "cors";
 import express, { type Application } from "express";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -7,7 +7,7 @@ import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import { authRoutes } from "./modules/user/auth.route.js";
 import { adminUserRoutes, userRoutes } from "./modules/user/user.route.js";
 import { categoryRoutes } from "./modules/category/category.route.js";
-import { listingRoutes } from "./modules/listing/listing.route.js";
+import { adminListingRoutes, listingRoutes, sellerListingRoutes } from "./modules/listing/listing.route.js";
 import { notificationRoutes } from "./modules/notification/notification.route.js";
 import {
   adminApplicationRoutes,
@@ -25,8 +25,6 @@ export function createApp(): Application {
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
   if (env.NODE_ENV === "development") app.use(morgan("dev"));
 
-  // Webhook raw-body rule: this MUST stay before express.json(). M9 replaces
-  // the placeholder with the Stripe-signature-verified handler.
   app.post(
     "/api/payments/webhook",
     express.raw({ type: "application/json" }),
@@ -43,6 +41,8 @@ export function createApp(): Application {
   app.use("/api/admin/users", adminUserRoutes);
   app.use("/api/categories", categoryRoutes);
   app.use("/api/listings", listingRoutes);
+  app.use("/api/seller/listings", sellerListingRoutes);
+  app.use("/api/admin/listings", adminListingRoutes);
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/seller-applications", sellerApplicationRoutes);
   app.use("/api/admin/seller-applications", adminApplicationRoutes);

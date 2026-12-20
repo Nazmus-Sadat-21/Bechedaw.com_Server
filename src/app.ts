@@ -9,6 +9,7 @@ import { adminUserRoutes, userRoutes } from "./modules/user/user.route.js";
 import { categoryRoutes } from "./modules/category/category.route.js";
 import { adminListingRoutes, listingRoutes, sellerListingRoutes } from "./modules/listing/listing.route.js";
 import { notificationRoutes } from "./modules/notification/notification.route.js";
+import { adminOrderRoutes, orderRoutes, sellerSalesRoutes } from "./modules/order/order.route.js";
 import {
   adminApplicationRoutes,
   adminSellerRoutes,
@@ -45,6 +46,9 @@ export function createApp(): Application {
   app.use("/api/seller/listings", sellerListingRoutes);
   app.use("/api/admin/listings", adminListingRoutes);
   app.use("/api/wishlist", wishlistRoutes);
+  app.use("/api/orders", orderRoutes);
+  app.use("/api/seller/sales", sellerSalesRoutes);
+  app.use("/api/admin/orders", adminOrderRoutes);
   app.use("/api/notifications", notificationRoutes);
   app.use("/api/seller-applications", sellerApplicationRoutes);
   app.use("/api/admin/seller-applications", adminApplicationRoutes);

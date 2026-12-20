@@ -8,6 +8,7 @@ import { asyncHandler } from "./middlewares/errorHandler.js";
 import { authRoutes } from "./modules/user/auth.route.js";
 import { adminUserRoutes, userRoutes } from "./modules/user/user.route.js";
 import { categoryRoutes } from "./modules/category/category.route.js";
+import { contactRoutes } from "./modules/contact/contact.route.js";
 import { adminListingRoutes, listingRoutes, sellerListingRoutes } from "./modules/listing/listing.route.js";
 import { notificationRoutes } from "./modules/notification/notification.route.js";
 import { adminOrderRoutes, orderRoutes, sellerSalesRoutes } from "./modules/order/order.route.js";
@@ -41,6 +42,7 @@ export function createApp(): Application {
   app.use("/api/users", userRoutes);
   app.use("/api/admin/users", adminUserRoutes);
   app.use("/api/categories", categoryRoutes);
+  app.use("/api/contact", contactRoutes);
   app.use("/api/listings", listingRoutes);
   app.use("/api/seller/listings", sellerListingRoutes);
   app.use("/api/admin/listings", adminListingRoutes);

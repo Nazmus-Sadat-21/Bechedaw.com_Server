@@ -1,4 +1,4 @@
-﻿import {
+import {
   MongoClient,
   type Collection,
   type CreateIndexesOptions,
@@ -34,10 +34,17 @@ export interface ListingDoc {
   condition: string; location: string; sellerId: ObjectId; status: ListingStatus; isFeatured: boolean; views: number;
   isDeleted?: boolean; soldOrderId?: ObjectId; rejectionNote?: string; createdAt: Date; updatedAt: Date;
 }
+export interface ShippingAddressDoc {
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  postalCode?: string;
+}
 export interface OrderDoc {
   _id: ObjectId; buyerId: ObjectId; sellerId: ObjectId; listingId: ObjectId;
   listingSnapshot: { title: string; image?: string; price: number }; amount: number; status: OrderStatus;
-  paymentStatus: OrderPaymentStatus; shippingAddress: string; timeline: Array<{ status: OrderStatus; at: Date }>;
+  paymentStatus: OrderPaymentStatus; shippingAddress: ShippingAddressDoc; timeline: Array<{ status: OrderStatus; at: Date }>;
   refundRequest?: { reason?: string; at: Date }; createdAt: Date; updatedAt: Date;
 }
 export interface PaymentDoc { _id: ObjectId; orderId: ObjectId; transactionId: string; amount: number; method: string; status: PaymentStatus; gatewayResponse?: Record<string, unknown>; createdAt: Date; }

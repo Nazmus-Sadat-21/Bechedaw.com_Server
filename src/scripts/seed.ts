@@ -114,7 +114,7 @@ async function main() {
     const base = {
       buyerId: buyer._id, sellerId: seller._id, listingId: l._id,
       listingSnapshot: { title: l.title, image: l.images?.[0], price: l.price }, amount: l.price,
-      status: "delivered" as const, paymentStatus: "paid" as const, shippingAddress: "Dhaka, Bangladesh",
+      status: "delivered" as const, paymentStatus: "paid" as const, shippingAddress: { fullName: "Karim Buyer", phone: "01700000000", address: "Demo address", city: "Dhaka" },
       timeline: [
         { status: "pending" as const, at: new Date(now.getTime() - 86400000 * 3) },
         { status: "confirmed" as const, at: new Date(now.getTime() - 86400000 * 2) },

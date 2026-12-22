@@ -1,7 +1,7 @@
 ﻿import type { Request, Response } from "express";
 import { env } from "../../config/env.js";
 import { sendSuccess } from "../../utils/sendResponse.js";
-import { adminRefundOrder, adminTransactions, createCheckoutSession, handleCallback, handleWebhook, listMyPayments, listSellerPayments } from "./payment.service.js";
+import { adminRefundOrder, adminTransactions, createCheckoutSession, getReceiptUrl, handleCallback, handleWebhook, listMyPayments, listSellerPayments } from "./payment.service.js";
 import { callbackQuerySchema, checkoutSchema, idParamSchema } from "./payment.validation.js";
 
 export async function checkoutHandler(req: Request, res: Response) {
@@ -34,6 +34,11 @@ export async function myPaymentsHandler(req: Request, res: Response) {
   const limit = Math.min(50, Math.max(1, Number(req.query.limit ?? 12)));
   const { items, meta } = await listMyPayments(req.user!.id, page, limit);
   sendSuccess(res, items, undefined, meta);
+}
+
+export async function receiptHandler(req: Request, res: Response) {
+  const { id } = idParamSchema.parse(req.validated.params ?? req.params);
+  sendSuccess(res, await getReceiptUrl(id, { id: req.user!.id, role: req.user!.role }));
 }
 
 export async function sellerPaymentsHandler(req: Request, res: Response) {

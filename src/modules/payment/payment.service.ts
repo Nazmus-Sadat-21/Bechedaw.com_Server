@@ -177,6 +177,40 @@ export async function adminTransactions(page: number, limit: number) {
   return { items: (result?.items ?? []) as Document[], meta: buildMeta(page, limit, total) };
 }
 
+export async function getReceiptUrl(orderIdRaw: string, user: { id: string; role: string }) {
+  const orderId = toObjectId(orderIdRaw, "order id");
+  const order = await collections.orders().findOne({ _id: orderId });
+  if (!order) throw ApiError.notFound("Order not found");
+  const isOwner = order.buyerId.toString() === user.id || order.sellerId.toString() === user.id || user.role === "admin";
+  if (!isOwner) throw ApiError.forbidden("You do not have access to this order");
+  if (order.paymentStatus !== "paid") throw new ApiError(409, "Receipt is available only for paid orders", "INVALID_TRANSITION");
+
+  const payment = await collections.payments().findOne({ orderId, status: "paid" }, { sort: { createdAt: -1 } });
+  if (!payment) throw ApiError.notFound("Paid payment not found");
+
+  const stripe = getStripe();
+  const gw = (payment.gatewayResponse ?? {}) as { paymentIntent?: string; sessionId?: string; receiptUrl?: string };
+  if (gw.receiptUrl) return { url: gw.receiptUrl };
+
+  let paymentIntentId = gw.paymentIntent;
+  if (!paymentIntentId && gw.sessionId) {
+    const session = await stripe.checkout.sessions.retrieve(gw.sessionId);
+    paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent as any)?.id;
+  }
+  if (!paymentIntentId) throw new ApiError(409, "Receipt is not available for this payment yet", "RECEIPT_UNAVAILABLE");
+
+  const pi = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] });
+  let charge: any = typeof pi.latest_charge === "string" ? null : pi.latest_charge;
+  if (!charge && typeof pi.latest_charge === "string") {
+    charge = await stripe.charges.retrieve(pi.latest_charge);
+  }
+  const url = charge?.receipt_url as string | undefined;
+  if (!url) throw new ApiError(409, "Receipt is not available for this payment yet", "RECEIPT_UNAVAILABLE");
+
+  await collections.payments().updateOne({ _id: payment._id }, { $set: { gatewayResponse: { ...gw, paymentIntent: paymentIntentId, receiptUrl: url } } });
+  return { url };
+}
+
 export async function adminRefundOrder(orderIdRaw: string) {
   const orderId = toObjectId(orderIdRaw, "order id");
   const order = await collections.orders().findOne({ _id: orderId });

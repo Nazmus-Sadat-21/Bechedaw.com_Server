@@ -1,8 +1,16 @@
-﻿import { z } from "zod";
+import { z } from "zod";
+
+export const shippingAddressSchema = z.object({
+  fullName: z.string().trim().min(2).max(60),
+  phone: z.string().trim().min(7).max(30),
+  address: z.string().trim().min(5).max(200),
+  city: z.string().trim().min(2).max(60),
+  postalCode: z.string().trim().max(20).optional().or(z.literal("")),
+});
 
 export const createOrderSchema = z.object({
   listingId: z.string().min(1),
-  shippingAddress: z.string().trim().min(5).max(500),
+  shippingAddress: shippingAddressSchema,
 });
 
 export const orderQuerySchema = z.object({

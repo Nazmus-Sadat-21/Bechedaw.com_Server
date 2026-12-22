@@ -34,6 +34,13 @@ export async function createOrder(buyerId: string, input: CreateInput) {
   if (existing) return existing;
 
   const now = new Date();
+  const shippingAddress = {
+    fullName: input.shippingAddress.fullName.trim(),
+    phone: input.shippingAddress.phone.trim(),
+    address: input.shippingAddress.address.trim(),
+    city: input.shippingAddress.city.trim(),
+    ...(input.shippingAddress.postalCode?.trim() ? { postalCode: input.shippingAddress.postalCode.trim() } : {}),
+  };
   const doc = {
     _id: new ObjectId(),
     buyerId: buyerObj,
@@ -43,7 +50,7 @@ export async function createOrder(buyerId: string, input: CreateInput) {
     amount: listing.price,
     status: "pending" as const,
     paymentStatus: "unpaid" as const,
-    shippingAddress: input.shippingAddress,
+    shippingAddress,
     timeline: [{ status: "pending" as const, at: now }],
     createdAt: now,
     updatedAt: now,

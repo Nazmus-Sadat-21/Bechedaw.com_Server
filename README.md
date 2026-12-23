@@ -4,10 +4,11 @@
 
 |  |  |
 | --- | --- |
-| **Live API URL** | `<ADD_AFTER_DEPLOY>` |
+| **Live API URL** | `https://<your-vercel-project>.vercel.app` (set after deploy) |
+| **Health Check** | `GET /api/health` |
 | **Client URL** | `https://github.com/Nazmus-Sadat-21/Bechedaw.com_Client.git` |
 | **Server Repo** | `https://github.com/Nazmus-Sadat-21/Bechedaw.com_Server.git` |
-| **Minimum Commits** | **12+ meaningful commits** (this plan produces \~25–30) |
+| **Minimum Commits** | 12+ meaningful commits (this plan produces ~25-30) |
 
 ---
 
@@ -62,6 +63,10 @@ npx tsc --init
 ## 2. Folder Structure (Modular Pattern)
 
 ```text
+api/
+└─ index.ts                      # Vercel serverless entry (DB connect + Express handler)
+public/
+└─ .gitkeep                      # Vercel output directory placeholder
 src/
 ├─ app.ts                        # Express app setup, webhook raw route, CORS, helmet, routes, error handler
 ├─ server.ts                     # DB connection, index creation, graceful shutdown, app.listen
@@ -546,12 +551,66 @@ Follow `M0 → M14` strictly. **Commit after every module.**
 
 ### M14: Production Hardening, Deployment & Final Docs
 
-**Goal:** Zero CORS/404/504 issues in production. **Tasks**
+**Goal:** Zero CORS/404/504 issues in production (Vercel-ready).
 
+**Tasks**
 * Verify `CLIENT_URL` and `SERVER_URL` match production URLs.
 * Configure Stripe production/test webhook endpoint pointing to `<SERVER_URL>/api/payments/webhook`.
 * Double-check all secrets are env-only and `.env` is not tracked by git.
-* Run end-to-end verification tests `T1–T13` from `USECASE.md` §14.
-* Update this README's live URLs and submission checklist. **Commits**
+* Run end-to-end verification tests `T1–T13` from `USECASE.md` Section 10 after deploy.
+* Update this README's live URLs and submission checklist.
 
+**Acceptance**
+* [x] `vercel.json` + `api/index.ts` serverless entry added (no `app.listen` on Vercel).
+* [x] Stripe webhook raw body mounted before `express.json()` and Vercel body parser disabled for the API function.
+* [x] MongoDB connection cached/reused across serverless invocations.
+* [x] `.env` is gitignored; only `.env.example` is tracked; secrets are env-only.
+* [x] `npm run build` passes with zero errors.
+* [ ] End-to-end `T1–T13` run after deploy (requires deployed client + Stripe + real env).
+
+**Commits**
 1. `chore: production readiness checks and server README finalization`
+
+---
+
+## 11. Deployment (Vercel)
+
+This repo is prepared for Vercel serverless deployment (you deploy it).
+
+### Files used by Vercel
+- `api/index.ts` - serverless entry: connects MongoDB once per runtime, then forwards to the Express app (`bodyParser: false` so Stripe raw-body verification works).
+- `vercel.json` - runs `npm run build` and rewrites all requests to `/api`.
+- `public/.gitkeep` - ensures Vercel finds the output directory.
+- `src/app.ts` - Express app (exported). Webhook raw route is mounted before `express.json()`.
+- `src/server.ts` - local/dev entry only (`npm run dev`, `npm start`).
+
+### Vercel setup
+1. Import this GitHub repo into Vercel.
+2. Framework preset: **Other**. Root directory: repo root. Leave Build Command / Output Directory at defaults (`vercel.json` sets `npm run build`).
+3. Add Environment Variables (Production/Preview):
+   - `NODE_ENV` = `production`
+   - `CLIENT_URL` = `https://<your-client-domain>` (exact origin; used for CORS + JWKS issuer/audience)
+   - `SERVER_URL` = `https://<your-vercel-project>.vercel.app`
+   - `MONGODB_URI` = your MongoDB Atlas URI
+   - `MONGODB_DB` = `bechedaw`
+   - `STRIPE_SECRET_KEY` = your Stripe secret key
+   - `STRIPE_WEBHOOK_SECRET` = webhook signing secret for this deployed endpoint
+   - `GEMINI_API_KEY` = your Gemini key (required for `/api/ai/chat`)
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite` (optional)
+4. Deploy.
+5. In Stripe Dashboard, add webhook endpoint: `https://<your-vercel-project>.vercel.app/api/payments/webhook` and set `STRIPE_WEBHOOK_SECRET` to the generated signing secret.
+6. Make sure the client uses the deployed API URL and that `<CLIENT_URL>/api/auth/jwks` is reachable.
+
+### Production checklist
+- [ ] `CLIENT_URL` / `SERVER_URL` are real production URLs (no localhost).
+- [ ] Stripe webhook points to `<SERVER_URL>/api/payments/webhook` with matching secret.
+- [ ] All secrets are in Vercel env vars; `.env` is not committed.
+- [ ] `GET /api/health` returns `{"success":true,"data":{"status":"ok"}}`.
+- [ ] Run end-to-end verification tests `T1–T13` from `USECASE.md` Section 10.
+- [ ] Update the Live API URL at the top of this README after deploy.
+
+### Local verification
+```bash
+npm run build
+npm run dev   # http://localhost:5000/api/health
+```

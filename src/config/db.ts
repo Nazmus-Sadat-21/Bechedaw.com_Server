@@ -113,11 +113,23 @@ export async function ensureIndexes(): Promise<void> {
 
 export async function connectDB(): Promise<void> {
   if (client) return;
-  const mongo = new MongoClient(env.MONGODB_URI);
+  // Short timeouts avoid 504s on serverless cold starts; small pool suits Vercel instances.
+  const mongo = new MongoClient(env.MONGODB_URI, {
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+    maxPoolSize: 10,
+  });
   await mongo.connect();
   client = mongo;
   db = mongo.db(env.MONGODB_DB);
-  await ensureIndexes();
+  try {
+    await ensureIndexes();
+  } catch (error) {
+    await mongo.close();
+    client = undefined;
+    db = undefined;
+    throw error;
+  }
 }
 
 export async function disconnectDB(): Promise<void> {

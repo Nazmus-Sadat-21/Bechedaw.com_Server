@@ -5,8 +5,9 @@ import { z } from "zod";
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_URL: z.string().min(1),
-  SERVER_URL: z.string().min(1),
+  // Trailing slashes break CORS origin matching and JWKS issuer/audience checks.
+  CLIENT_URL: z.string().trim().min(1).transform((value) => value.replace(/\/+$/, "")),
+  SERVER_URL: z.string().trim().min(1).transform((value) => value.replace(/\/+$/, "")),
   MONGODB_URI: z.string().min(1),
   MONGODB_DB: z.string().min(1).default("bechedaw"),
   STRIPE_SECRET_KEY: z.string().optional().default(""),

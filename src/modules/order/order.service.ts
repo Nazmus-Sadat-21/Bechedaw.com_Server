@@ -161,20 +161,34 @@ export async function deliverOrder(id: string, user: AuthUser) {
   return updated;
 }
 
+// Dates are displayed in Asia/Dhaka (UTC+6, no DST), so day boundaries match the UI and stats.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
+
+function dayBounds(day: string) {
+  const [year, month, date] = day.split("-").map(Number);
+  const start = new Date(Date.UTC(year, month - 1, date) - DHAKA_OFFSET_MS);
+  return { start, end: new Date(start.getTime() + DAY_MS) };
+}
+
 export async function adminListOrders(query: AdminQuery) {
   const match: Document = {};
   if (query.status) match.status = query.status;
   if (query.paymentStatus) match.paymentStatus = query.paymentStatus;
-  if (query.from || query.to) {
+  if (query.date) {
+    const { start, end } = dayBounds(query.date);
+    match.createdAt = { $gte: start, $lt: end };
+  } else if (query.from || query.to) {
     match.createdAt = {};
-    if (query.from) (match.createdAt as Document).$gte = query.from;
-    if (query.to) (match.createdAt as Document).$lte = query.to;
+    if (query.from) (match.createdAt as Document).$gte = dayBounds(query.from.toISOString().slice(0, 10)).start;
+    if (query.to) (match.createdAt as Document).$lt = dayBounds(query.to.toISOString().slice(0, 10)).end;
   }
   if (query.search) match["listingSnapshot.title"] = containsRegex(query.search);
 
+  const sort = query.sort === "oldest" ? { createdAt: 1, _id: 1 } : { createdAt: -1, _id: -1 };
   const [result] = await collections.orders().aggregate([
     { $match: match },
-    { $sort: { createdAt: -1, _id: -1 } },
+    { $sort: sort },
     { $lookup: { from: "users", localField: "buyerId", foreignField: "_id", as: "_buyer", pipeline: [{ $project: { name: 1, email: 1 } }] } },
     { $lookup: { from: "users", localField: "sellerId", foreignField: "_id", as: "_seller", pipeline: [{ $project: { name: 1, email: 1, businessName: 1 } }] } },
     { $set: { buyer: { $first: "$_buyer" }, seller: { $first: "$_seller" } } },

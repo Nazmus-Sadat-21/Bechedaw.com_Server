@@ -1,4 +1,4 @@
-import { ObjectId } from "mongodb";
+﻿import { ObjectId } from "mongodb";
 import { collections } from "../../config/db.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { toObjectId } from "../../utils/objectId.js";
@@ -9,11 +9,12 @@ import { createCategorySchema, updateCategorySchema } from "./category.validatio
 type CreateInput = z.infer<typeof createCategorySchema>;
 type UpdateInput = z.infer<typeof updateCategorySchema>;
 
-export async function listCategories(activeOnly: boolean) {
+export async function listCategories(mode: "active" | "all" = "active") {
+  const match = mode === "active" ? { isActive: true } : {};
   return collections
     .categories()
     .aggregate([
-      { $match: activeOnly ? { isActive: true } : {} },
+      { $match: match },
       {
         $lookup: {
           from: "listings",

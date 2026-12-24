@@ -31,5 +31,23 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = Object.freeze(parsed.data);
+const isLocalUrl = (value: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(value);
+
+// Stripe sends buyers back to SERVER_URL after payment, so a localhost value copied from .env to
+// Vercel would send them to their own machine. Use the domain Vercel provides instead.
+function resolveServerUrl(serverUrl: string): string {
+  const vercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (!process.env.VERCEL || !isLocalUrl(serverUrl)) return serverUrl;
+  if (!vercelDomain) {
+    console.error("SERVER_URL points to localhost on Vercel. Set it to the deployed server URL.");
+    return serverUrl;
+  }
+  return `https://${vercelDomain}`;
+}
+
+if (process.env.VERCEL && isLocalUrl(parsed.data.CLIENT_URL)) {
+  console.error("CLIENT_URL points to localhost on Vercel. Set it to the deployed client URL.");
+}
+
+export const env = Object.freeze({ ...parsed.data, SERVER_URL: resolveServerUrl(parsed.data.SERVER_URL) });
 export type Env = typeof env;

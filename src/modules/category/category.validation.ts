@@ -1,10 +1,15 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 export const categoryQuerySchema = z.object({
   active: z
-    .enum(["true", "false"])
+    .enum(["true", "false", "all"])
     .optional()
-    .transform((value) => value !== "false"),
+    .transform((value) => {
+      // "true" or omitted => active only (public default, safe).
+      // "false" or "all" => no active filter (admin needs to see hidden categories).
+      if (value === "false" || value === "all") return "all" as const;
+      return "active" as const;
+    }),
 });
 
 export const createCategorySchema = z.object({

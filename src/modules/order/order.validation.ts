@@ -24,6 +24,8 @@ export const adminOrderQuerySchema = orderQuerySchema.extend({
   paymentStatus: z.enum(["unpaid", "paid", "failed", "refunded"]).optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  date: z.iso.date().optional(),
+  sort: z.enum(["newest", "oldest"]).default("newest"),
 });
 
 export const idParamSchema = z.object({ id: z.string().min(1) });

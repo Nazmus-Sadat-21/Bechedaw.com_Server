@@ -186,15 +186,24 @@ export async function deleteListing(id: string, sellerId: string) {
 export async function adminListListings(query: AdminQuery) {
   const match: Document = { isDeleted: { $ne: true } };
   if (query.status) match.status = query.status;
+  if (query.category) match.categoryId = toObjectId(query.category, "category");
   if (query.sellerId) match.sellerId = toObjectId(query.sellerId, "sellerId");
   if (query.search) match.title = containsRegex(query.search);
 
+  const sort: Document =
+    query.sort === "price_asc"
+      ? { price: 1, _id: -1 }
+      : query.sort === "price_desc"
+        ? { price: -1, _id: -1 }
+        : { createdAt: -1, _id: -1 };
+
   const [result] = await collections.listings().aggregate([
     { $match: match },
-    { $sort: { createdAt: -1, _id: -1 } },
+    { $sort: sort },
     { $lookup: { from: "users", localField: "sellerId", foreignField: "_id", as: "_seller", pipeline: [{ $project: { name: 1, email: 1, businessName: 1 } }] } },
-    { $set: { seller: { $first: "$_seller" } } },
-    { $project: { _seller: 0 } },
+    { $lookup: { from: "categories", localField: "categoryId", foreignField: "_id", as: "_category", pipeline: [{ $project: { name: 1 } }] } },
+    { $set: { seller: { $first: "$_seller" }, category: { $first: "$_category" } } },
+    { $project: { _seller: 0, _category: 0 } },
     { $facet: { items: [{ $skip: (query.page - 1) * query.limit }, { $limit: query.limit }], meta: [{ $count: "total" }] } },
   ]).toArray();
   const total = (result?.meta?.[0] as { total?: number } | undefined)?.total ?? 0;

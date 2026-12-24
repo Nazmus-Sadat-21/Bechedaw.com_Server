@@ -39,6 +39,8 @@ export const sellerListingQuerySchema = z.object({
 
 export const adminListingQuerySchema = sellerListingQuerySchema.extend({
   sellerId: z.string().optional(),
+  category: z.string().optional(),
+  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
 });
 
 export const createListingSchema = z.object(base);
